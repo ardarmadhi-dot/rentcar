@@ -1,0 +1,18 @@
+<!doctype html><html lang="sq"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>body{font:16px system-ui;max-width:520px;margin:auto;padding:16px}input,textarea,select,button{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:4px 0 8px;border-radius:8px}button{background:#d0201c;color:#fff;border:0}fieldset{margin:12px 0;border-radius:10px}img{max-width:140px;display:block}</style>
+<h2>Admin</h2><input id="code" type="password" placeholder="Kodi"><button id="in">Hyr</button><div id="p" hidden><div id="f"></div><h3>Makinat</h3><div id="c"></div><button id="add">➕ Shto makinë</button><button id="save">💾 Ruaj ndryshimet</button></div><p id="m"></p>
+<script src="data.js"></script><script>
+let D;
+async function api(data){const r=await fetch('/api',{method:'POST',body:JSON.stringify({code:$('code').value,data})});if(!r.ok)throw r.status;return r.json()}
+const fail=e=>$('m').textContent=e==401?'Kodi gabim.':'Gabim: '+e;
+function field(o,k,label,tag='input'){const w=el('label',label),i=el(tag);i.value=o[k]||'';i.oninput=()=>o[k]=i.value;w.append(i);return w}
+function photo(o,k,label){const w=el('label',label),im=new Image(),i=el('input');im.src=o[k]||'';i.type='file';i.accept='image/*';
+ i.onchange=async()=>{if(!i.files[0])return;const b=await createImageBitmap(i.files[0]),s=Math.min(1,700/b.width),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);o[k]=im.src=c.toDataURL('image/jpeg',.72)};w.append(im,i);return w}
+function cars(){$('c').replaceChildren(...D.cars.map((c,n)=>{const f=el('fieldset'),x=el('button','Hiqe këtë makinë');x.onclick=()=>{D.cars.splice(n,1);cars()};f.append(field(c,'n','Emri'),field(c,'m','Motori'),field(c,'hp','Kuaj fuqi (hp)'),field(c,'price','Çmimi € / ditë'),photo(c,'img','Foto'),x);return f}))}
+$('in').onclick=async()=>{try{D={...structuredClone(BASE),...await api()};
+ const th=el('select');for(const[v,t]of[['dark','Dark'],['light','Light']])th.add(new Option(t,v));th.value=D.theme;th.onchange=()=>D.theme=th.value;const tl=el('label','Pamja');tl.append(th);
+ $('f').replaceChildren(field(D,'name','Emri'),photo(D,'logo','Logo'),tl,field(D,'slogan','Slogani'),field(D,'offers','Ofrojmë','textarea'),field(D,'tel1','Telefoni 1 (WhatsApp)'),field(D,'tel2','Telefoni 2'),field(D,'insta','Instagram'),field(D,'location','Lokacioni'),field(D,'extraTitle','Seksion shtesë: titulli'),field(D,'extraText','Seksion shtesë: teksti','textarea'));
+ cars();$('p').hidden=false;$('m').textContent=''}catch(e){fail(e)}};
+$('add').onclick=()=>{D.cars.push(car('Makinë e re','',''));cars()};
+$('save').onclick=async()=>{try{await api(D);$('m').textContent='U ruajt ✅'}catch(e){fail(e)}};
+</script></html>

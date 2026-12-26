@@ -1,0 +1,24 @@
+<!doctype html><html lang="sq"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RENT ALBANIA CARS</title>
+<style>:root{--bg:#fff;--fg:#111;--card:#f4f4f5;--r:#d0201c}.dark{--bg:#0b0b0c;--fg:#f5f5f5;--card:#171719;color-scheme:dark}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif;text-align:center}
+main{max-width:1000px;margin:auto;padding:16px}section{padding:30px 0}h1{font-size:clamp(30px,8vw,56px);font-style:italic;line-height:1.1}h2{border-bottom:3px solid var(--r);display:inline-block}
+.btn{display:inline-block;background:var(--r);color:#fff;border:0;border-radius:30px;padding:12px 20px;margin:5px;font:700 16px system-ui;text-decoration:none;cursor:pointer}.gr{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--card);border-radius:20px;overflow:hidden;padding-bottom:14px}.card img{width:100%;aspect-ratio:4/3;object-fit:cover}pre{font:inherit;white-space:pre-wrap}#logo{width:200px;border-radius:50%}
+#intro{position:fixed;inset:0;background:#000;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:out .5s 2.6s forwards}#intro b{font:italic 900 clamp(28px,8vw,60px) system-ui;animation:in 1s both}#intro span{font-size:80px;animation:drive 2.4s .2s ease-in-out both;display:block}#intro i{display:block;width:70%;height:4px;background:#d0201c;animation:in .8s .3s both}
+@keyframes drive{from{transform:translateX(70vw)}45%,55%{transform:none}to{transform:translateX(-90vw)}}@keyframes in{from{transform:translateX(-100vw)}}@keyframes out{to{opacity:0;visibility:hidden}}</style>
+<div id="intro"><span>🏎️</span><b id="iname">RENT ALBANIA CARS</b><i></i></div>
+<main><section><img id="logo" alt=""><h1 id="name"></h1><p id="slogan"></p><a class="btn" href="#flota">Shiko flotën</a><a class="btn" id="wa">Rezervo në WhatsApp</a> <button class="btn" id="th">☀️ / 🌙</button></section>
+<section><h2>Ofrojmë</h2><pre id="offers"></pre></section><section id="flota"><h2>Flota jonë</h2><div class="gr" id="cars"></div></section>
+<section id="extra" hidden><h2 id="extraTitle"></h2><pre id="extraText"></pre></section><section><h2>Kontakt</h2><p id="location"></p><div id="contact"></div></section></main>
+<footer style="padding:24px;opacity:.7">by: amtech.al</footer>
+<script src="data.js"></script><script>
+const intl=t=>'355'+String(t).replace(/\D/g,'').replace(/^(355|0)/,'');
+const wa=(t,m)=>'https://wa.me/'+intl(t)+'?text='+encodeURIComponent(m);
+let dark;try{dark=localStorage.theme}catch{}
+function render(D){$('name').textContent=$('iname').textContent=document.title=D.name;$('logo').src=D.logo;for(const k of['slogan','offers','location','extraTitle','extraText'])$(k).textContent=D[k];
+ $('extra').hidden=!D.extraTitle;$('wa').href=wa(D.tel1,'Përshëndetje, dua të rezervoj një makinë.');
+ document.documentElement.classList.toggle('dark',(dark||D.theme)=='dark');$('th').onclick=()=>{dark=document.documentElement.classList.toggle('dark')?'dark':'light';try{localStorage.theme=dark}catch{}};
+ $('cars').replaceChildren(...D.cars.map(c=>{const d=el('div',null,'card'),i=new Image(),a=el('a','Rezervo','btn');i.src=c.img||D.logo;i.alt=c.n;i.loading='lazy';a.href=wa(D.tel1,'Përshëndetje, dua të rezervoj: '+c.n);
+  d.append(i,el('h3',c.n),el('div',[c.m,c.hp&&c.hp+' hp'].filter(Boolean).join(' · ')),el('h3',c.price?c.price+' € / ditë':'Çmimi me marrëveshje'),a);return d}));
+ $('contact').replaceChildren(...[[D.tel1,'tel:+'+intl(D.tel1)],[D.tel2,'tel:+'+intl(D.tel2)],['Instagram','https://www.instagram.com/'+D.insta],['📍 Harta','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.location)]].filter(x=>x[0]).map(([t,h])=>{const a=el('a',t,'btn');a.href=h;return a}))}
+render(BASE);fetch('/api').then(r=>r.json()).then(d=>render({...BASE,...d})).catch(()=>{});
+</script></html>
